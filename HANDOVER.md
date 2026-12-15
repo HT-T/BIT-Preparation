@@ -14,11 +14,13 @@ Computer Engineering graduate with professional backend development experience.
 - Allow self-verification for straightforward exercises, while distinguishing it from independent review.
 
 ## Current position
-Checkpoint dated 2026-12-14: Lessons 1 through 8B completed, covering computing and cryptographic foundations, Go fundamentals, data structures, functions, pointers, errors, control flow, structs, methods, interfaces, packages and unit testing.
+As of 2026-12-16, the developer has completed lessons 1 through 8B and subsequent exercises on goroutines, synchronization and race detection.
 
 Practical work includes hashing and Unicode exercises, a miniature financial ledger, validated deposit and withdrawal operations, batch processing, interface-based design and table-driven tests. The latest table-driven tests executed successfully, but not every exercise has been independently verified by the learner.
 
-Next: Lesson 9, goroutines and concurrency. Start with processes versus threads versus goroutines and concurrency versus parallelism, then cover synchronization, `WaitGroup`, mutexes, race conditions, channels, deadlocks, context cancellation and thread-safe ledger design.
+The [Stage 1A ledger](custody-simulator/README.md) implements concurrent account creation, balance reads, deposits and withdrawals. Tests, vet and race detection passed across the root Go module after fixing the pointer swap exercise and adding WinLibs GCC to the Windows user PATH. See [PROGRESS.md](PROGRESS.md) for verification details.
+
+Next, review why two withdrawals cannot both spend the same funds and how the ledger prevents unsigned wraparound. Stage 1B will introduce transaction recording and the full financial invariants. v0.1 remains in progress.
 
 The Secure Digital Asset Custody Simulator remains the overarching practical learning project.
 

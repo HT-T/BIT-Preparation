@@ -23,3 +23,11 @@ Important ongoing reasoning risks:
 - Stopping a batch does not by itself make the batch atomic.
 - Statement coverage does not prove correctness.
 - AI-generated code and AI-generated tests may share the same misunderstanding of a requirement.
+
+## 2026-12-16 - Stage 1A review questions
+
+- How could two withdrawals both succeed if checking the balance and debiting it used separate critical sections, even if every map access was locked?
+- Why does checking the remaining capacity before addition prevent unsigned wraparound? What happens at exactly `math.MaxUint64`?
+- Why must a writer avoid calling `Balance` while holding the ledger write lock?
+- What can a final balance assertion miss if the test ignores the number of successful withdrawals?
+- Which accounting checks will require a transaction record in Stage 1B?

@@ -79,3 +79,41 @@ Go fundamentals are progressing from syntax recognition toward practical impleme
 ### Next lesson
 
 Lesson 9: Goroutines and concurrency. Begin with processes versus threads versus goroutines, concurrency versus parallelism, goroutine execution and synchronization. Progress to `WaitGroup`, mutexes, race conditions, channels, deadlocks, context cancellation and thread-safe ledger design.
+
+## 2026-12-16 - Custody simulator Stage 1A
+
+The developer completed goroutines, synchronization and race detection exercises. The simulator now supports account creation, balance queries, deposits and withdrawals. All amounts use `uint64` indivisible units. One ledger-wide `sync.RWMutex` keeps each validation and update together. Rejected operations leave existing balances unchanged.
+
+### Files changed
+
+- `custody-simulator/ledger/ledger.go` implements the public API, locking and arithmetic checks.
+- `custody-simulator/ledger/errors.go` defines the six sentinel errors.
+- `custody-simulator/ledger/ledger_test.go` tests the public API, including concurrent access and failure cases.
+- [Simulator README](custody-simulator/README.md) documents the design and limitations. The root roadmap, progress log, handover and weaknesses reflect the new checkpoint.
+
+### Initial verification from the repository root
+
+| Command | Result |
+|---|---|
+| `go test ./...` | Failed (exit 1). The ledger passed. The existing Markdown fence in `exercises/go-functions/main.go` at line 15 prevents that package from building. |
+| `go vet ./...` | Failed (exit 1) on the same syntax error. |
+| `go test -race ./...` | Blocked (exit 2). The Windows environment has `CGO_ENABLED=0`. |
+| `go test -race ./custody-simulator/ledger` with cgo enabled for the process | Blocked (exit 1). The configured C compiler `gcc` was missing from PATH. No race tests ran. |
+| `go test -count=1 -cover ./custody-simulator/...` | Passed with 100% statement coverage. |
+| `go vet ./custody-simulator/...` | Passed. |
+| `go test -run Concurrent -count=100 '-cpu=1,2,4' ./custody-simulator/ledger` | Passed 100 repetitions at each of three GOMAXPROCS settings. |
+
+### Follow-up verification on 2026-12-16
+
+Fixed `exercises/go-functions/main.go` by implementing the missing pointer swap and replacing an unrelated Markdown block with inline expected outputs. Running `go run ./exercises/go-functions` printed 20 followed by 10.
+
+Added WinLibs MinGW-w64 GCC 16.2.0 to the Windows user PATH. With the saved PATH, Go detected `CGO_ENABLED=1` automatically. Existing terminals and editors may need a restart to inherit the change.
+
+| Command | Result |
+|---|---|
+| `go test ./...` | Passed across the root module. |
+| `go vet ./...` | Passed. |
+| `go test -race ./...` | Passed. A second run with `-count=1` also passed without using cached test results. |
+| `go test -race -shuffle=on -count=10 ./custody-simulator/ledger` | Passed with no races reported. |
+
+The race detector checks only the executions it observes. v0.1 is still in progress. Stage 1B will add transaction recording and the complete financial invariants.

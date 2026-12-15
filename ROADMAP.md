@@ -13,7 +13,9 @@
 
 ## Current checkpoint
 
-As of 2026-12-14, Go fundamentals through packages, encapsulation, unit testing and table-driven testing are complete. The next lesson is concurrency, beginning with processes, threads, goroutines, concurrency versus parallelism and synchronization.
+As of 2026-12-16, the developer has completed Go fundamentals, unit testing, goroutines, synchronization and race detection exercises. The broader concurrency topic remains open.
+
+The [custody simulator](custody-simulator/README.md) now has a Stage 1A in-memory ledger. Tests, vet and race detection passed across the root Go module. Review the lock boundaries and arithmetic guards before Stage 1B, which will cover transaction recording and the full financial invariants. v0.1 remains in progress.
 
 The Secure Digital Asset Custody Simulator remains the overarching project. Future work should connect concurrency, backend engineering, distributed systems, cryptography and financial infrastructure engineering back to that project.
 
