@@ -2,6 +2,8 @@
 
 Stage 1A implements an in-memory ledger in the existing `bit-preparation` Go module. **v0.1 remains in progress.** The ledger uses the standard library and stores balances in indivisible asset units.
 
+See the [Stage 1A design and interview guide](STAGE-1A.md) for all 12 requirements, [business validation rules](STAGE-1A.md#business-validation-rules), [non-functional requirements](STAGE-1A.md#non-functional-requirements), design trade-offs and a live concurrency demo.
+
 ## Ledger API
 
 Import `bit-preparation/custody-simulator/ledger` and construct a ledger with `ledger.NewLedger()`. Share the returned pointer between goroutines. Copying a ledger would give the same map two independent locks.
