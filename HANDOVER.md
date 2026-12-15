@@ -20,7 +20,9 @@ Practical work includes hashing and Unicode exercises, a miniature financial led
 
 The [Stage 1B ledger](custody-simulator/STAGE-1B.md) adds transfers, transaction history and total holdings to the original account operations. One lock protects both balances and history. Tests, vet and race detection passed across the root Go module. See [PROGRESS.md](PROGRESS.md) for the Windows toolchain and verification record.
 
-Next, explain why transaction IDs follow commit order and why tests use arbitrary precision for cumulative amounts. Stage 1C will expand mixed-workload stress testing. Compare history with balances after all writers finish because separate reads can observe different states. v0.1 remains in progress.
+The [Stage 1C suite](custody-simulator/STAGE-1C.md) checks seven contention and accounting scenarios without changing production code. The default mixed workload uses seed `20261216`. Reproduce the requests with `LEDGER_STRESS_SEED` and capture Go's shuffle seed separately. Compare history with balances after all writers finish because separate reads can observe different states.
+
+The developer correctly identified the reconciliation outcomes for an excess debit, conservation under an internal fee and the atomicity risk of releasing the lock before recording a transaction. Next, ask them to explain the fee arithmetic and trace a failing interleaving independently. Use the [interview scenarios](custody-simulator/STAGE-1C.md#interview-practice) for further practice. Stage 1D remains the independent architecture and implementation review. v0.1 remains in progress.
 
 The Secure Digital Asset Custody Simulator remains the overarching practical learning project.
 

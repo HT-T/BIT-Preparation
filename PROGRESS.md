@@ -140,3 +140,38 @@ Implemented atomic internal transfers, ordered transaction recording, defensive 
 | `go test -race -shuffle=on -count=25 '-cpu=1,2,4' -run Concurrent ./custody-simulator/ledger` | Passed 25 repetitions at each of three GOMAXPROCS settings. |
 
 The ledger remains in memory. History grows with every successful financial operation. Neither coverage nor repeated execution proves all possible schedules correct. Stage 1C will expand mixed-workload stress testing. v0.1 remains in progress.
+
+## 2026-12-16 - Custody simulator Stage 1C
+
+Added [seven verification scenarios](custody-simulator/STAGE-1C.md#seven-scenarios) without changing the production code or public API. The 6,400-attempt workload produced 4,608 committed financial operations, 576 expected rejections and 1,216 successful reads. Including funding, the ledger contained 4,628 records. A separate 400-attempt workload checked aggregate overflow during concurrent activity.
+
+**Implementation and verification:** The Stage 1C tests are implemented and the checks below passed.
+
+**Learning progress.** In the first Stage 1C assessment, the developer correctly identified goroutine scheduling as a source of variation across seeded runs. They chose aggregate reconciliation for a wrong-recipient credit recorded against the same wrong account. Distinguishing the three checks still needs practice. Fee accounting, intermediate reads and replay with limited history remain open in [WEAKNESSES.md](WEAKNESSES.md).
+
+**Follow-up assessment.** The developer identified the stale balance risk in checking funds before locking and correctly stopped recovery at a missing transaction ID. The deposit mismatch question exposed an ambiguity in the term “aggregate reconciliation”. Practise identifying whether the expected total comes from successful requests or recorded history.
+
+**Latest assessment.** The developer correctly predicted all three reconciliation outcomes for a withdrawal recorded as 50 but debited as 60. They also recognized that an internal treasury fee preserves holdings and rejected a lock release between a balance update and its history append. Next, practise explaining the fee arithmetic and tracing a concrete interleaving that breaks replay.
+
+### Files and decisions
+
+- `custody-simulator/ledger/concurrency_test.go` adds bounded contention and live holdings tests. `transaction_test.go` now checks retained snapshots and caller edits under the concurrent scenario.
+- `stress_test.go` generates requests before launch. Each worker owns its result slots. Seed `20261216` reproduces input generation while commit order can vary.
+- `reconciliation_test.go` matches successful request counts by type, endpoints and amount, accounts for funding, computes net flows with arbitrary precision and reuses the Stage 1B replay helper.
+- The [Stage 1C guide](custody-simulator/STAGE-1C.md), both READMEs, Stage 1B links, roadmap, handover and review questions reflect the new checkpoint.
+
+### Verification from the repository root
+
+Windows amd64, Go 1.27.5, cgo enabled with GCC 16.2.0. Elapsed times include Go command startup and build work. All commands exited successfully.
+
+| Command | Elapsed | Result |
+|---|---:|---|
+| `go test ./...` | 1.89 s | Passed. |
+| `go vet ./...` | 0.33 s | Passed. |
+| `go test -race -count=1 ./...` | 4.65 s | Passed with no race reports. |
+| `go test -count=1 -cover ./custody-simulator/...` | 2.30 s | Passed with 100% ledger statement coverage. |
+| `go test -race -shuffle=on -count=10 '-cpu=1,2,4' -timeout=5m ./custody-simulator/ledger` | 8.50 s | Passed all 30 suite runs with the default workload included. |
+| `go test -v -count=1 -run '^(TestConcurrentWithdrawalsAndTransfers\|TestMixedWorkload)$' ./custody-simulator/ledger` | 1.64 s | Demo passed. Six withdrawals and four transfers won this run. |
+| `go test -race -v -count=1 -run '^TestMixedWorkload$' ./custody-simulator/ledger` with `LEDGER_STRESS_SEED=42` | 3.83 s | Both mixed workloads passed. |
+
+No repeats were reduced. The checks cannot prove correctness across every schedule or identify which of two identical requests produced a particular record. Stage 1D remains the independent architecture and implementation review. v0.1 is in progress.

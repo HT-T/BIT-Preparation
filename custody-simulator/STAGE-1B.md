@@ -76,7 +76,7 @@ If the source lacks funds and the destination is full, the caller receives `ErrI
 | A transfer preserves the sum of balances. | [Three accounts](ledger/invariants_test.go#L50-L66) retain 107 units through three transfers. A withdrawal of 12 then reduces the sum to 95. |
 | Sum of balances equals cumulative deposits minus cumulative withdrawals. | [Large-value scenario](ledger/invariants_test.go#L68-L80) compares independently calculated flows against actual balances even when the sum exceeds `uint64`. |
 | A rejection changes no balance, record or next ID. | [Rejected operations followed by success](ledger/transaction_test.go#L54-L82) and [transfer failures](ledger/transfer_test.go#L65-L105). |
-| Each successful financial operation has one record in order. | [Competing transfers](ledger/transfer_test.go#L107-L130) and [concurrent senders](ledger/transaction_test.go#L102-L155) check counts, outcomes and sequential IDs. |
+| Each successful financial operation has one record in order. | [Competing transfers](ledger/transfer_test.go#L107-L130) and [concurrent senders](ledger/transaction_test.go#L102-L174) check counts, outcomes and sequential IDs. |
 | Replaying history reproduces account balances. | Tests start every known account at zero, replay all endpoints in order, then compare each result with `Balance` after writers finish. History alone cannot identify unused accounts because creation has no record. |
 
 ### Why can a valid ledger report overflow?
@@ -109,4 +109,4 @@ go test -v -count=1 -run '^(TestConcurrentTransfers|TestConcurrentHistory|TestRe
 
 **Does passing the race detector prove conservation?** It detects data races in observed executions. Separate assertions check the accounting rules, transaction order and number of successful calls.
 
-The [verification record](../PROGRESS.md#2026-12-16---custody-simulator-stage-1b) includes the commands and results. Stage 1C will expand mixed-workload stress testing. v0.1 remains in progress.
+The [verification record](../PROGRESS.md#2026-12-16---custody-simulator-stage-1b) includes the commands and results. [Stage 1C](STAGE-1C.md) extends this work with mixed-workload stress testing. v0.1 remains in progress.

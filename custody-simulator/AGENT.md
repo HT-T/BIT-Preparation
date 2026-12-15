@@ -91,3 +91,44 @@ Remind the devloper to prompt this: ""Review my latest custody simulator impleme
 | Code review | Independent additional review | Local review | Final approval |
 | Documentation | Establish standards | Maintain files | Verify |
 | Interview preparation | Lead | Provide implementation context | Practise |
+
+## Learning and Engineering Ownership
+
+This project serves two objectives:
+1. Build a functional digital asset custody simulator.
+2. Prepare the developer for technical engineering interviews.
+
+Implementation completion alone does not constitute
+learning completion.
+
+For every significant implementation:
+
+Before implementation:
+- Explain the problem being solved.
+- Explain the proposed architecture.
+- Discuss alternatives and trade-offs.
+- Identify prerequisite concepts.
+- Identify security and correctness requirements.
+
+After implementation:
+- Explain the execution flow end to end.
+- Identify important files and functions.
+- Explain design decisions and assumptions.
+- Discuss failure scenarios and edge cases.
+- Explain testing strategy and coverage gaps.
+- Identify production-readiness limitations.
+
+Knowledge assessment:
+- Generate interview-style questions.
+- Include unfamiliar scenarios requiring reasoning.
+- Do not immediately provide the answers.
+- Record knowledge gaps in WEAKNESSES.md.
+- Update PROGRESS.md to distinguish implementation
+  progress from demonstrated understanding.
+
+Do not consider a feature educationally complete
+until the developer can explain, defend, and reason
+about its implementation independently.
+
+Prioritize developer comprehension over feature
+completion speed.

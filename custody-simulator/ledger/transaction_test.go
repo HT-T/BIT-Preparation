@@ -111,7 +111,9 @@ func TestConcurrentHistory(t *testing.T) {
 	// Each sender must first fund its own transfer. Readers can observe
 	// different prefixes, including the empty and fully committed history.
 	snapshots := make([][]ledger.Transaction, writers)
-	results := runConcurrently(2*writers, func(i int) error {
+	early := make([][]ledger.Transaction, writers)
+	originals := make([][]ledger.Transaction, writers)
+	results := runWithin(t, 10*time.Second, 2*writers, func(i int) error {
 		if i >= writers {
 			snapshots[i-writers] = l.History()
 			return nil
@@ -119,6 +121,10 @@ func TestConcurrentHistory(t *testing.T) {
 		if err := l.Deposit(ids[i], 1); err != nil {
 			return err
 		}
+		// Each writer is guaranteed a nonempty snapshot with at least its
+		// own transfer still to come, regardless of reader scheduling.
+		early[i] = l.History()
+		originals[i] = slices.Clone(early[i])
 		return l.Transfer(ids[i], "alice", 1)
 	})
 	for _, err := range results {
@@ -132,6 +138,19 @@ func TestConcurrentHistory(t *testing.T) {
 		if len(snapshot) > len(final) || !slices.Equal(snapshot, final[:len(snapshot)]) {
 			t.Errorf("snapshot %d is not a prefix of the final history", i)
 		}
+	}
+	for i, snapshot := range early {
+		if len(snapshot) == 0 || len(snapshot) >= len(final) || !slices.Equal(snapshot, final[:len(snapshot)]) {
+			t.Fatalf("writer %d: expected a nonempty, strictly earlier prefix", i)
+		}
+		if !slices.Equal(snapshot, originals[i]) {
+			t.Fatalf("writer %d: earlier snapshot changed during writes", i)
+		}
+	}
+	committed := slices.Clone(final)
+	early[0][0] = ledger.Transaction{}
+	if !slices.Equal(l.History(), committed) || !slices.Equal(final, committed) || !slices.Equal(early[1], originals[1]) {
+		t.Fatal("editing an earlier snapshot changed the ledger or another snapshot")
 	}
 	// The right total alone could hide one duplicated and one missing sender.
 	deposits := make(map[string]int)

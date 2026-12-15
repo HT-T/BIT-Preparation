@@ -1,7 +1,8 @@
 # Secure Digital Asset Custody Simulator
 
-Stage 1B adds atomic transfers, transaction history and total holdings to the in-memory ledger. **v0.1 remains in progress.** The ledger uses the Go standard library and stores one asset in indivisible units.
+Stage 1C tests the in-memory ledger under contention, mixed requests and arithmetic boundaries. **v0.1 remains in progress.** The ledger uses the Go standard library and stores one asset in indivisible units.
 
+- [Stage 1C verification and interview guide](STAGE-1C.md) covers all seven scenarios, seeded workloads, request reconciliation and a live demo.
 - [Stage 1B design and interview guide](STAGE-1B.md) covers transfer rules, financial invariants, history replay and the concurrent transfer demo.
 - [Stage 1A design and interview guide](STAGE-1A.md) covers the original account API, locking decisions and validation rules.
 
@@ -48,8 +49,10 @@ go test -race ./custody-simulator/...
 
 [ledger_test.go](ledger/ledger_test.go) exercises the public API, including rejection paths, boundary arithmetic and concurrent access. With 100 units available and 32 concurrent withdrawals of 80, exactly one must succeed, the others must report insufficient funds, and 20 units must remain. Checking all three outcomes can expose a logical error even if individual map accesses are synchronized.
 
-On 2026-12-16, tests, vet and race detection passed across the root Go module. The [Stage 1B verification record](../PROGRESS.md#2026-12-16---custody-simulator-stage-1b) includes coverage and repeated concurrency checks.
+The [mixed workload](ledger/stress_test.go) makes 6,400 requests across 20 accounts. After writers finish, [reconciliation](ledger/reconciliation_test.go) compares committed records with successful requests and checks the sum of balances. [Replay](ledger/invariants_test.go) verifies every intermediate balance and compares each final account with the ledger.
+
+On 2026-12-16, tests, vet and race detection passed across the root module. The [Stage 1C verification record](../PROGRESS.md#2026-12-16---custody-simulator-stage-1c) includes timings, coverage and 30 shuffled race-enabled ledger runs.
 
 ## Remaining work
 
-Stage 1C will expand mixed-workload stress testing. History grows with each successful financial operation. All balances and records disappear when the process exits. Repeating a successful deposit credits the account again. Persistence and duplicate request detection remain deferred.
+Stage 1D is the independent architecture and implementation review. History grows with each successful financial operation. All balances and records disappear when the process exits. Repeating a successful deposit credits the account again. Persistence and duplicate request detection remain deferred.

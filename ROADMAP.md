@@ -15,7 +15,7 @@
 
 As of 2026-12-16, the developer has completed Go fundamentals, unit testing, goroutines, synchronization and race detection exercises. The broader concurrency topic remains open.
 
-The [Stage 1B ledger](custody-simulator/STAGE-1B.md) supports atomic transfers, transaction history and total holdings. Tests, vet and race detection passed across the root Go module. Next, review the replay and conservation tests before expanding mixed-workload stress testing in Stage 1C. v0.1 remains in progress.
+The [Stage 1C verification suite](custody-simulator/STAGE-1C.md) checks financial integrity under contention, mixed requests and overflow. Tests, vet and race detection passed across the root Go module. Stage 1D is the independent architecture and implementation review. v0.1 remains in progress.
 
 The Secure Digital Asset Custody Simulator remains the overarching project. Future work should connect concurrency, backend engineering, distributed systems, cryptography and financial infrastructure engineering back to that project.
 

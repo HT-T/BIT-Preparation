@@ -39,3 +39,17 @@ Important ongoing reasoning risks:
 - Why can a correct snapshot from `History` disagree with a later call to `Balance` during concurrent writes?
 - How would adding a mutable field to `Transaction` affect the safety of a shallow copy?
 - How does an independent replay using `math/big` catch errors that a final balance or transaction count could miss?
+
+## 2026-12-16 - Stage 1C review questions
+
+The developer recognized scheduling uncertainty, distinguished all three checks in the excess-debit example and identified the atomicity gap in splitting a write across two lock acquisitions. The next practice goal is to defend the conclusions with arithmetic and a concrete sequence of events. Use the [Stage 1C scenarios](custody-simulator/STAGE-1C.md#interview-practice) for further practice.
+
+- If an incorrect account receives a credit and history records the same incorrect account, which check detects it?
+- When a recorded amount is wrong but the actual credit is correct, how does the source of the expected total affect the result of an aggregate check?
+- How does a fee retained in a treasury account differ from one that leaves the ledger?
+- Could every final balance be correct even though a reader observed a partial transfer?
+- What starting state and transaction boundary would allow replay of only the latest 500 records?
+- Why can two valid runs give Bob different balances when withdrawals compete with transfers?
+- Which observations can be checked exactly during live transfers, and which require writers to finish?
+- Why does repeating a workload seed leave the commit order uncertain?
+- What evidence would be needed to distinguish two otherwise identical requests?
