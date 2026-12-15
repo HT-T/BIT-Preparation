@@ -77,3 +77,17 @@ the developer should be able to defend in an interview.
 ## Actions after a version milestone is done
 
 Remind the devloper to prompt this: ""Review my latest custody simulator implementation from GitHub. Check whether it satisfies the v0.1 requirements, particularly concurrency safety, integer overflow, accounting invariants and test completeness. Identify anything I should be able to explain during my interview.""
+
+## Resposibility
+
+| Responsibility | ChatGPT Project | Codex | You(Developer) |
+|---|---|---|---|
+| Learning roadmap | Lead | Assist | Learn |
+| Requirements | Design | Validate feasibility | Approve |
+| Architecture | Design and review | Inspect implementation | Understand |
+| Implementation | Guide | Assist | Lead |
+| Unit testing | Define scenarios | Generate and execute | Verify |
+| Debugging | Explain concepts | Investigate locally | Understand fixes |
+| Code review | Independent additional review | Local review | Final approval |
+| Documentation | Establish standards | Maintain files | Verify |
+| Interview preparation | Lead | Provide implementation context | Practise |
