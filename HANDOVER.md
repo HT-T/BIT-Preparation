@@ -18,9 +18,9 @@ As of 2026-12-16, the developer has completed lessons 1 through 8B and subsequen
 
 Practical work includes hashing and Unicode exercises, a miniature financial ledger, validated deposit and withdrawal operations, batch processing, interface-based design and table-driven tests. The latest table-driven tests executed successfully, but not every exercise has been independently verified by the learner.
 
-The [Stage 1A ledger](custody-simulator/README.md) implements concurrent account creation, balance reads, deposits and withdrawals. Tests, vet and race detection passed across the root Go module after fixing the pointer swap exercise and adding WinLibs GCC to the Windows user PATH. See [PROGRESS.md](PROGRESS.md) for verification details.
+The [Stage 1B ledger](custody-simulator/STAGE-1B.md) adds transfers, transaction history and total holdings to the original account operations. One lock protects both balances and history. Tests, vet and race detection passed across the root Go module. See [PROGRESS.md](PROGRESS.md) for the Windows toolchain and verification record.
 
-Next, review why two withdrawals cannot both spend the same funds and how the ledger prevents unsigned wraparound. Stage 1B will introduce transaction recording and the full financial invariants. v0.1 remains in progress.
+Next, explain why transaction IDs follow commit order and why tests use arbitrary precision for cumulative amounts. Stage 1C will expand mixed-workload stress testing. Compare history with balances after all writers finish because separate reads can observe different states. v0.1 remains in progress.
 
 The Secure Digital Asset Custody Simulator remains the overarching practical learning project.
 

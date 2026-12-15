@@ -31,3 +31,11 @@ Important ongoing reasoning risks:
 - Why must a writer avoid calling `Balance` while holding the ledger write lock?
 - What can a final balance assertion miss if the test ignores the number of successful withdrawals?
 - Which accounting checks will require a transaction record in Stage 1B?
+
+## 2026-12-16 - Stage 1B review questions
+
+- Why must both sides of a transfer be validated before either balance changes, even with an exclusive lock?
+- How can the aggregate overflow while every individual balance remains valid?
+- Why can a correct snapshot from `History` disagree with a later call to `Balance` during concurrent writes?
+- How would adding a mutable field to `Transaction` affect the safety of a shallow copy?
+- How does an independent replay using `math/big` catch errors that a final balance or transaction count could miss?

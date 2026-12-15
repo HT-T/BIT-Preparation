@@ -32,11 +32,11 @@ The simulator is a Go package running inside one process. Callers share the poin
 
 | Call | Lock held until return | Behavior |
 |---|---|---|
-| [`NewLedger() *Ledger`](ledger/ledger.go#L20-L22) | None | Allocate the map before sharing the ledger. |
-| [`CreateAccount(id string) error`](ledger/ledger.go#L25-L38) | Write | Validate the ID, check uniqueness and insert an empty account. |
-| [`Balance(id string) (uint64, error)`](ledger/ledger.go#L41-L53) | Read | Validate the ID and return a snapshot of the balance. A later write may change it immediately. |
-| [`Deposit(id string, amount uint64) error`](ledger/ledger.go#L56-L77) | Write | Validate inputs, find the account, check remaining capacity and credit it. |
-| [`Withdraw(id string, amount uint64) error`](ledger/ledger.go#L80-L101) | Write | Validate inputs, find the account, check available funds and debit it. |
+| [`NewLedger() *Ledger`](ledger/ledger.go#L21-L23) | None | Allocate the map before sharing the ledger. |
+| [`CreateAccount(id string) error`](ledger/ledger.go#L26-L39) | Write | Validate the ID, check uniqueness and insert an empty account. |
+| [`Balance(id string) (uint64, error)`](ledger/ledger.go#L42-L54) | Read | Validate the ID and return a snapshot of the balance. A later write may change it immediately. |
+| [`Deposit(id string, amount uint64) error`](ledger/ledger.go#L57-L79) | Write | Validate inputs, find the account, check remaining capacity and credit it. |
+| [`Withdraw(id string, amount uint64) error`](ledger/ledger.go#L82-L104) | Write | Validate inputs, find the account, check available funds and debit it. |
 
 ### Decisions and trade-offs
 
@@ -64,9 +64,9 @@ The numbers match the original Stage 1A brief. Requirements 1–8 describe accou
 | 7 | Withdrawing the exact balance succeeds. Larger withdrawals return `ErrInsufficientFunds` before subtraction. | [Withdrawal boundaries](ledger/ledger_test.go#L102-L105) |
 | 8 | A rejected operation leaves the account map and balances unchanged. | [Funded duplicate](ledger/ledger_test.go#L45-L62) and [target, second account and missing ID checks](ledger/ledger_test.go#L116-L139) |
 | 9 | Operations on a shared ledger are safe under concurrent access. | [Competing writes](ledger/ledger_test.go#L157-L202) and [overlapping reads and deposits](ledger/ledger_test.go#L204-L226) |
-| 10 | Each writer holds the exclusive lock continuously from validation through assignment. | [Create](ledger/ledger.go#L25-L38), [deposit](ledger/ledger.go#L56-L77) and [withdraw](ledger/ledger.go#L80-L101) |
-| 11 | Balance queries use the shared read lock. | [Read lock and deferred release](ledger/ledger.go#L41-L53) |
-| 12 | No operation reacquires the ledger lock. Writers look up accounts directly. Calling `Balance` while holding the write lock would deadlock. | [Direct lookups in both writers](ledger/ledger.go#L56-L101) |
+| 10 | Each writer holds the exclusive lock continuously from validation through assignment. | [Create](ledger/ledger.go#L26-L39), [deposit](ledger/ledger.go#L57-L79) and [withdraw](ledger/ledger.go#L82-L104) |
+| 11 | Balance queries use the shared read lock. | [Read lock and deferred release](ledger/ledger.go#L42-L54) |
+| 12 | No operation reacquires the ledger lock. Writers look up accounts directly. Calling `Balance` while holding the write lock would deadlock. | [Direct lookups in both writers](ledger/ledger.go#L57-L104) |
 
 ## Business validation rules
 
@@ -103,7 +103,7 @@ On success, creation adds one account at zero. A deposit adds exactly the reques
 | Financial integrity | Whole units remain exact within the `uint64` range. No accepted operation can wrap around. | Review the guards and run the [boundary cases](ledger/ledger_test.go#L96-L107). |
 | Failure atomicity | A rejected operation has no visible side effects, including on unrelated accounts. | [Tests check both Alice and Bob](ledger/ledger_test.go#L116-L139) and verify that a missing account stays absent. |
 | Concurrency safety | Concurrent calls on one ledger must produce outcomes consistent with some serial order. Reads can share the lock. | Review the lock boundaries, run the race detector and check [success counts, errors and final balances](ledger/ledger_test.go#L157-L226). |
-| Encapsulation | External callers cannot mutate accounts outside ledger methods or obtain internal account pointers through the API. | Inspect the [private fields and public methods](ledger/ledger.go#L9-L101). The [tests](ledger/ledger_test.go) use a separate Go package. |
+| Encapsulation | External callers cannot mutate accounts outside ledger methods or obtain internal account pointers through the API. | Inspect the [private fields and public methods](ledger/ledger.go#L9-L104). The [tests](ledger/ledger_test.go) use a separate Go package. |
 | Maintainability and testability | Use the existing Go module, standard library and concrete types. Tests use fresh ledgers and check errors with `errors.Is`. | Inspect [go.mod](../go.mod), run vet and repeat the tests in shuffled order. |
 
 **Performance and operating limits.** Each operation uses a constant number of map accesses. A caller can still wait for the lock, and a write to Alice blocks a concurrent write to Bob. Stage 1A sets no throughput, latency or availability target. No benchmark or load test has established a capacity limit. State lives only in this process.
@@ -142,4 +142,4 @@ On 16 December 2026 the root module passed tests, vet and race detection. Ledger
 
 Each call is atomic within one ledger instance. A successful `Balance` call reserves no funds. A retried deposit can credit the same amount twice. Restarting the process loses all balances.
 
-Stage 1B will add transaction recording and checks for the complete financial invariants. The current balance alone cannot reconstruct which operations produced it. Transfers, total holdings, persistent storage, network APIs, worker pools, messaging, cryptography and blockchain integration remain outside Stage 1A.
+The [Stage 1B guide](STAGE-1B.md) covers the subsequent addition of transfers, transaction recording, holdings and financial invariant tests. This page describes the original Stage 1A scope.

@@ -117,3 +117,26 @@ Added WinLibs MinGW-w64 GCC 16.2.0 to the Windows user PATH. With the saved PATH
 | `go test -race -shuffle=on -count=10 ./custody-simulator/ledger` | Passed with no races reported. |
 
 The race detector checks only the executions it observes. v0.1 is still in progress. Stage 1B will add transaction recording and the complete financial invariants.
+
+## 2026-12-16 - Custody simulator Stage 1B
+
+Implemented atomic internal transfers, ordered transaction recording, defensive history snapshots and checked aggregate holdings. The original Stage 1A API and tests remain intact.
+
+### Files and decisions
+
+- `custody-simulator/ledger/ledger.go` and `errors.go` add checked transfers, `ErrSameAccount` and a holdings scan. A single ledger-wide lock protects both account updates and transaction recording.
+- `transaction.go` defines typed financial records. IDs follow append order within a ledger. History copies the records under a read lock.
+- `transfer_test.go`, `transaction_test.go` and `invariants_test.go` verify rejection behavior, concurrent snapshots, conservation and replay. Tests use `math/big` to calculate cumulative amounts independently.
+- Both READMEs, the [Stage 1B interview guide](custody-simulator/STAGE-1B.md), the roadmap, handover and review questions document this checkpoint. The Stage 1A guide retains the earlier design.
+
+### Verification from the repository root
+
+| Command | Result |
+|---|---|
+| `go test ./...` | Passed. |
+| `go vet ./...` | Passed. |
+| `go test -race ./...` | Passed with no races reported. |
+| `go test -count=1 -cover ./custody-simulator/...` | Passed with 100% ledger statement coverage. |
+| `go test -race -shuffle=on -count=25 '-cpu=1,2,4' -run Concurrent ./custody-simulator/ledger` | Passed 25 repetitions at each of three GOMAXPROCS settings. |
+
+The ledger remains in memory. History grows with every successful financial operation. Neither coverage nor repeated execution proves all possible schedules correct. Stage 1C will expand mixed-workload stress testing. v0.1 remains in progress.
